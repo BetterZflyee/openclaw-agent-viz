@@ -18,11 +18,11 @@ const CONFIG = {
   HEO_HERO_BODY_REVERSE: false,
 
   // 英雄区(首页顶部大卡)
-  HEO_HERO_TITLE_1: '探索智能',
-  HEO_HERO_TITLE_2: '与未来边界',
+  HEO_HERO_TITLE_1: 'zflyee的',
+  HEO_HERO_TITLE_2: 'AI花园',
   HEO_HERO_TITLE_3: 'ZFLYEE.COM',
-  HEO_HERO_TITLE_4: 'AI 进化',
-  HEO_HERO_TITLE_5: '构建数字化第二大脑',
+  HEO_HERO_TITLE_4: '数字孪生',
+  HEO_HERO_TITLE_5: '这里是我的AI数字孪生',
   HEO_HERO_TITLE_LINK: 'https://zflyee.com',
   // 英雄区遮罩文字
   HEO_HERO_COVER_TITLE: '浏览作品',
