@@ -141,6 +141,9 @@ const nextConfig = {
   },
 
   // 默认将feed重定向至 /public/rss/feed.xml
+  generateBuildId: async () => {
+    return `build-${Date.now()}`
+  },
   redirects: process.env.EXPORT
     ? undefined
     : () => {
