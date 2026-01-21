@@ -1,13 +1,14 @@
 import { siteConfig } from '@/lib/config'
 import { useState } from 'react'
 import { SVGCircleBG } from './svg/SVGCircleBG'
+import CONFIG from '../config'
 
 /**
  * 问答
  * @returns
  */
 export const FAQ = () => {
-  const FAQS = siteConfig('PROXIO_FAQS', [])
+  const FAQS = CONFIG.PROXIO_FAQS || siteConfig('PROXIO_FAQS', [], CONFIG)
 
   const [openIndex, setOpenIndex] = useState(null)
 
@@ -25,14 +26,14 @@ export const FAQ = () => {
               <div className="mx-auto mb-[60px] max-w-[520px] text-center flex flex-col space-y-4">
                 <div>
                   <span className='px-3 py-0.5 rounded-2xl dark:bg-dark-1 border border-gray-200 dark:border-[#333333] dark:text-white'>
-                    {siteConfig('PROXIO_FAQ_TITLE')}
+                    {CONFIG.PROXIO_FAQ_TITLE || siteConfig('PROXIO_FAQ_TITLE', null, CONFIG)}
                   </span>
                 </div>
                 <h2 className="mb-3 text-3xl font-bold leading-[1.2] text-dark dark:text-white sm:text-4xl md:text-[40px]">
-                  {siteConfig('PROXIO_FAQ_TEXT_1')}
+                  {CONFIG.PROXIO_FAQ_TEXT_1 || siteConfig('PROXIO_FAQ_TEXT_1', null, CONFIG)}
                 </h2>
                 <p className="mx-auto max-w-[485px] text-base text-body-color dark:text-dark-6">
-                  {siteConfig('PROXIO_FAQ_TEXT_2')}
+                  {CONFIG.PROXIO_FAQ_TEXT_2 || siteConfig('PROXIO_FAQ_TEXT_2', null, CONFIG)}
                 </p>
               </div>
             </div>
