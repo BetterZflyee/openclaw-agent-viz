@@ -51,6 +51,22 @@ export const MenuList = props => {
     links = customMenu
   }
 
+  // 强制只显示 搜索 和 关于我
+  links = [
+    {
+      icon: 'fas fa-search',
+      name: locale.NAV.SEARCH || '搜索',
+      href: '/search',
+      show: true
+    },
+    {
+      icon: 'fas fa-user',
+      name: locale.NAV.ABOUT || '关于我',
+      href: '/about',
+      show: true
+    }
+  ]
+
   const toggleMenu = () => {
     setShowMenu(!showMenu) // 切换菜单状态
   }
