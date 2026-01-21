@@ -28,7 +28,7 @@ export const Footer = ({ title }) => {
           <div className='gap-y-2 flex flex-col items-start dark:text-gray-200'>
             <div className='flex gap-x-1'>
               <LazyImage
-                src={siteInfo?.icon}
+                src={CONFIG.PROXIO_ABOUT_PHOTO_URL || siteInfo?.icon}
                 className='rounded-full'
                 width={24}
                 alt={siteConfig('AUTHOR')}

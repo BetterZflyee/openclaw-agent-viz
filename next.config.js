@@ -125,6 +125,7 @@ const nextConfig = {
       'gravatar.com',
       'www.notion.so',
       'avatars.githubusercontent.com',
+      'raw.githubusercontent.com',
       'images.unsplash.com',
       'source.unsplash.com',
       'p1.qhimg.com',

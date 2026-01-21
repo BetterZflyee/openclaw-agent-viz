@@ -7,6 +7,7 @@ import throttle from 'lodash.throttle'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 
+import CONFIG from '../config'
 /**
  * 站点图标
  * @returns
@@ -45,7 +46,7 @@ export const Logo = props => {
       <div className='navbar-logo flex items-center w-full py-5 cursor-pointer'>
         <LazyImage
           priority
-          src={siteInfo?.icon}
+          src={CONFIG.PROXIO_ABOUT_PHOTO_URL || siteInfo?.icon}
           width={24}
           height={20}
           alt={siteConfig('AUTHOR')}
