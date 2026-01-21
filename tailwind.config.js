@@ -35,7 +35,7 @@ module.exports = {
           DEFAULT: BLOG.BACKGROUND_DARK || '#111827'
         },
         hexo: {
-          'background-gray': '#f5f5f5',
+          'background-gray': '#F5F5F7',
           'black-gray': '#101414',
           'light-gray': '#e5e5e5'
         },
@@ -51,8 +51,8 @@ module.exports = {
           7: '#D1D5DB',
           8: '#E5E7EB'
         },
-        primary: '#3758F9',
-        'blue-dark': '#1B44C8',
+        primary: '#0071E3',
+        'blue-dark': '#0056B3',
         secondary: '#13C296',
         'body-color': '#637381',
         'body-secondary': '#8899A8',
