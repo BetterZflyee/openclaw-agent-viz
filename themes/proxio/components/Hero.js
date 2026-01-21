@@ -61,11 +61,11 @@ export const Hero = props => {
               data-wow-delay='0.5s'>
               {/* 主标题 */}
               <h1 className='mb-6 text-3xl font-bold leading-snug sm:text-4xl sm:leading-snug lg:text-5xl lg:leading-[1.2]'>
-                {siteConfig('PROXIO_HERO_TITLE_1', null, config)}
+                {CONFIG.PROXIO_HERO_TITLE_1 || siteConfig('PROXIO_HERO_TITLE_1', null, config)}
               </h1>
               {/* 次标题 */}
               <p className='mx-auto mb-9 max-w-[600px] text-base font-medium  sm:text-lg sm:leading-[1.44]'>
-                {siteConfig('PROXIO_HERO_TITLE_2', null, config)}
+                {CONFIG.PROXIO_HERO_TITLE_2 || siteConfig('PROXIO_HERO_TITLE_2', null, config)}
               </p>
               {/* 按钮组 */}
               <ul className='mb-10 flex flex-wrap items-center justify-center gap-5'>
