@@ -10,8 +10,8 @@ import SmartLink from '@/components/SmartLink'
 export const Hero = props => {
   const config = props?.NOTION_CONFIG || CONFIG
   const pageCover = props?.siteInfo?.pageCover
-  const bannerImage =
-    siteConfig('PROXIO_HERO_BANNER_IMAGE', null, config) || pageCover
+  // 强制优先使用 Notion 封面 (pageCover)，只有当 pageCover 不存在时才尝试读取配置
+  const bannerImage = pageCover || siteConfig('PROXIO_HERO_BANNER_IMAGE', null, config)
   const bannerIframe = siteConfig('PROXIO_HERO_BANNER_IFRAME_URL', null, config)
   const PROXIO_HERO_BUTTON_1_TEXT = siteConfig(
     'PROXIO_HERO_BUTTON_1_TEXT',
