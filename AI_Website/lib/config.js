@@ -83,9 +83,6 @@ export const siteConfig = (key, defaultVal = null, extendConfig = {}) => {
       case 'HOME_BANNER_IMAGE':
         val = siteInfo?.pageCover // 封面图取Notion的封面
         break
-      case 'AVATAR':
-        val = siteInfo?.icon // 封面图取Notion的头像
-        break
       case 'TITLE':
         val = siteInfo?.title // 标题取Notion中的标题
         break
