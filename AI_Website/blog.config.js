@@ -16,6 +16,7 @@ const BLOG = {
 
   AUTHOR: process.env.NEXT_PUBLIC_AUTHOR || 'Zflyee', // 您的昵称 例如 tangly1024
   AVATAR: process.env.NEXT_PUBLIC_AVATAR || 'https://raw.githubusercontent.com/BetterZflyee/MyAssets/main/avatar.jpg', // 默认头像
+  HOME_BANNER_IMAGE: process.env.NEXT_PUBLIC_HOME_BANNER_IMAGE || 'https://raw.githubusercontent.com/BetterZflyee/MyAssets/main/cover.png', // 首页封面大图
   BIO: process.env.NEXT_PUBLIC_BIO || 'zflyee的AI数字花园.', // 作者简介
   LINK: process.env.NEXT_PUBLIC_LINK || 'https://zflyee.com', // 网站地址
   KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || 'AI, Founder, Digital Transformation, Portfolio', // 网站关键词 英文逗号隔开

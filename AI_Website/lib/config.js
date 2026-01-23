@@ -80,9 +80,6 @@ export const siteConfig = (key, defaultVal = null, extendConfig = {}) => {
   if (!val) {
     // 这里针对部分key做一些兼容处理
     switch (key) {
-      case 'HOME_BANNER_IMAGE':
-        val = siteInfo?.pageCover // 封面图取Notion的封面
-        break
       case 'TITLE':
         val = siteInfo?.title // 标题取Notion中的标题
         break
