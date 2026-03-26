@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw Agent Visualization</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #eaeaea;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: #16213e;
+      border-bottom: 1px solid #2a2a4a;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon { font-size: 24px; }
+    .logo-text { font-size: 18px; font-weight: 600; }
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .nav-tab {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid #2a2a4a;
+      border-radius: 6px;
+      color: #a0a0a0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover {
+      background: #0f3460;
+      color: #eaeaea;
+    }
+    .nav-tab.active {
+      background: #e94560;
+      border-color: #e94560;
+      color: white;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid #2a2a4a;
+      border-radius: 6px;
+      color: #a0a0a0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover {
+      background: #0f3460;
+      color: #eaeaea;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    .viz-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    #viz-svg {
+      background: #1a1a2e;
+      width: 100%;
+      height: 100%;
+    }
+    .detail-panel {
+      width: 350px;
+      background: #16213e;
+      border-left: 1px solid #2a2a4a;
+      display: flex;
+      flex-direction: column;
+    }
+    .detail-panel.hidden {
+      display: none;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid #2a2a4a;
+    }
+    .panel-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .panel-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .footer {
+      padding: 8px 20px;
+      background: #16213e;
+      border-top: 1px solid #2a2a4a;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #a0a0a0;
+    }
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-indicator::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e74c3c;
+    }
+    .status-indicator.connected::before {
+      background: #4ecca3;
+    }
+    .detail-item {
+      margin-bottom: 12px;
+    }
+    .detail-item label {
+      display: block;
+      color: #a0a0a0;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .detail-item span {
+      color: #eaeaea;
+    }
+  </style>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🦞</span>
+        <span class="logo-text">OpenClaw Agent Viz</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="workflow">Workflow</button>
+        <button class="nav-tab" data-view="agents">Agents</button>
+        <button class="nav-tab" data-view="timeline">Timeline</button>
+        <button class="nav-tab" data-view="metrics">Metrics</button>
+      </nav>
+      <div class="header-actions">
+        <button id="refresh-btn" class="btn-icon" title="Refresh">🔄</button>
+        <button id="close-btn" class="btn-icon" title="Close">✕</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="visualization-container" class="viz-container">
+        <svg id="viz-svg"></svg>
+      </div>
+      
+      <aside id="detail-panel" class="detail-panel hidden">
+        <div class="panel-header">
+          <h3>Details</h3>
+          <button id="close-panel" class="btn-icon">✕</button>
+        </div>
+        <div class="panel-content" id="panel-content">
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <div class="status-bar">
+        <span id="connection-status" class="status-indicator">Disconnected</span>
+        <span>|</span>
+        <span id="session-count">Sessions: 0</span>
+        <span>|</span>
+        <span id="event-count">Events: 0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Main application
+    class AgentVizApp {
+      constructor() {
+        this.ws = null;
+        this.currentView = 'workflow';
+        this.data = { nodes: [], edges: [] };
+        this.reconnectInterval = 3000;
+        this.eventCount = 0;
+        this.init();
+      }
+
+      init() {
+        this.setupUI();
+        this.connectWebSocket();
+      }
+
+      setupUI() {
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          tab.addEventListener('click', (e) => {
+            this.switchView(e.target.dataset.view);
+          });
+        });
+
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+          this.requestData();
+        });
+
+        document.getElementById('close-btn').addEventListener('click', () => {
+          if (this.ws) this.ws.close();
+          window.close();
+        });
+
+        document.getElementById('close-panel').addEventListener('click', () => {
+          document.getElementById('detail-panel').classList.add('hidden');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key >= '1' && e.key <= '4') {
+            const views = ['workflow', 'agents', 'timeline', 'metrics'];
+            this.switchView(views[parseInt(e.key) - 1]);
+          }
+        });
+      }
+
+      connectWebSocket() {
+        const wsUrl = `ws://${window.location.host}/ws`;
+        
+        this.ws = new WebSocket(wsUrl);
+
+        this.ws.onopen = () => {
+          console.log('Connected to skill server');
+          this.updateConnectionStatus(true);
+          this.requestData();
+        };
+
+        this.ws.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+          this.handleMessage(message);
+        };
+
+        this.ws.onclose = () => {
+          console.log('Disconnected from skill server');
+          this.updateConnectionStatus(false);
+          setTimeout(() => this.connectWebSocket(), this.reconnectInterval);
+        };
+
+        this.ws.onerror = (error) => {
+          console.error('WebSocket error:', error);
+        };
+      }
+
+      handleMessage(message) {
+        switch (message.type) {
+          case 'update':
+            this.updateData(message.view, message.data);
+            break;
+        }
+      }
+
+      updateData(view, data) {
+        if (view === 'metrics') {
+          this.updateMetricsDisplay(data.metrics);
+        } else {
+          this.data = data;
+          if (view === this.currentView) {
+            this.render();
+          }
+        }
+        this.eventCount++;
+        document.getElementById('event-count').textContent = `Events: ${this.eventCount}`;
+      }
+
+      switchView(view) {
+        this.currentView = view;
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.view === view);
+        });
+        this.render();
+        this.requestData();
+      }
+
+      render() {
+        const svg = d3.select('#viz-svg');
+        svg.selectAll('*').remove();
+
+        const width = document.getElementById('viz-svg').clientWidth;
+        const height = document.getElementById('viz-svg').clientHeight;
+
+        if (this.currentView === 'metrics') {
+          this.renderMetrics(svg, width, height);
+        } else {
+          this.renderGraph(svg, width, height);
+        }
+      }
+
+      renderGraph(svg, width, height) {
+        const nodes = this.data.nodes || [];
+        const edges = this.data.edges || [];
+
+        if (nodes.length === 0) {
+          svg.append('text')
+            .attr('x', width / 2)
+            .attr('y', height / 2)
+            .attr('text-anchor', 'middle')
+            .text('Waiting for data...')
+            .attr('fill', '#a0a0a0');
+          return;
+        }
+
+        const zoom = d3.zoom()
+          .scaleExtent([0.1, 4])
+          .on('zoom', (event) => {
+            g.attr('transform', event.transform);
+          });
+
+        svg.call(zoom);
+
+        const g = svg.append('g');
+
+        // Create links
+        const link = g.selectAll('.link')
+          .data(edges)
+          .enter().append('line')
+          .attr('class', 'link')
+          .attr('stroke', '#a0a0a0')
+          .attr('stroke-width', 2);
+
+        // Create nodes
+        const node = g.selectAll('.node')
+          .data(nodes)
+          .enter().append('g')
+          .attr('class', 'node')
+          .call(d3.drag()
+            .on('start', (event, d) => {
+              if (!event.active) simulation.alphaTarget(0.3).restart();
+              d.fx = d.x;
+              d.fy = d.y;
+            })
+            .on('drag', (event, d) => {
+              d.fx = event.x;
+              d.fy = event.y;
+            })
+            .on('end', (event, d) => {
+              if (!event.active) simulation.alphaTarget(0);
+              d.fx = null;
+              d.fy = null;
+            }));
+
+        const colors = {
+          user: '#4ecca3',
+          agent: '#3498db',
+          tool: '#f4d03f',
+          response: '#9b59b6',
+          error: '#e74c3c'
+        };
+
+        node.append('circle')
+          .attr('r', 30)
+          .attr('fill', d => colors[d.type] || '#95a5a6')
+          .attr('stroke', '#fff')
+          .attr('stroke-width', 2);
+
+        node.append('text')
+          .attr('dy', 45)
+          .attr('text-anchor', 'middle')
+          .text(d => d.label.substring(0, 15) + (d.label.length > 15 ? '...' : ''))
+          .attr('fill', '#eaeaea')
+          .style('font-size', '12px');
+
+        node.on('click', (event, d) => {
+          event.stopPropagation();
+          this.showNodeDetails(d);
+        });
+
+        // Setup force simulation
+        const simulation = d3.forceSimulation(nodes)
+          .force('link', d3.forceLink(edges).id(d => d.id).distance(100))
+          .force('charge', d3.forceManyBody().strength(-300))
+          .force('center', d3.forceCenter(width / 2, height / 2))
+          .on('tick', () => {
+            link
+              .attr('x1', d => d.source.x)
+              .attr('y1', d => d.source.y)
+              .attr('x2', d => d.target.x)
+              .attr('y2', d => d.target.y);
+
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+          });
+      }
+
+      renderMetrics(svg, width, height) {
+        svg.append('text')
+          .attr('x', width / 2)
+          .attr('y', height / 2)
+          .attr('text-anchor', 'middle')
+          .text('Metrics View - Coming Soon')
+          .attr('fill', '#a0a0a0')
+          .style('font-size', '16px');
+      }
+
+      showNodeDetails(node) {
+        const panel = document.getElementById('detail-panel');
+        const content = document.getElementById('panel-content');
+        
+        content.innerHTML = `
+          <div class="detail-item">
+            <label>ID:</label>
+            <span>${node.id}</span>
+          </div>
+          <div class="detail-item">
+            <label>Type:</label>
+            <span>${node.type}</span>
+          </div>
+          <div class="detail-item">
+            <label>Status:</label>
+            <span>${node.status}</span>
+          </div>
+          <div class="detail-item">
+            <label>Timestamp:</label>
+            <span>${new Date(node.timestamp).toLocaleString()}</span>
+          </div>
+          ${node.metadata.tokens ? `
+            <div class="detail-item">
+              <label>Tokens:</label>
+              <span>${node.metadata.tokens}</span>
+            </div>
+          ` : ''}
+        `;
+        
+        panel.classList.remove('hidden');
+      }
+
+      requestData() {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          this.ws.send(JSON.stringify({
+            type: 'interaction',
+            action: 'requestData',
+            target: this.currentView
+          }));
+        }
+      }
+
+      updateConnectionStatus(connected) {
+        const status = document.getElementById('connection-status');
+        status.textContent = connected ? 'Connected' : 'Disconnected';
+        status.classList.toggle('connected', connected);
+      }
+
+      updateMetricsDisplay(metrics) {
+        if (metrics) {
+          document.getElementById('session-count').textContent = 
+            `Sessions: ${metrics.activeSessions || 0}`;
+        }
+      }
+    }
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', () => {
+      window.app = new AgentVizApp();
+    });
+  </script>
+</body>
+</html>
